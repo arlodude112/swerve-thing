@@ -8,14 +8,31 @@ import frc.robot.commands.SwerveCommand;
 import frc.robot.subsystems.Drive;
 import frc.robot.subsystems.Gyro;
 import frc.robot.subsystems.GyroIO;
+import frc.robot.subsystems.GyroIOPidgeon;
+import frc.robot.subsystems.GyroIOSim;
+import frc.robot.subsystems.DriveModule;
 import frc.robot.subsystems.DriveModuleIO;
+import frc.robot.subsystems.DriveModuleIOSim;
 import frc.robot.subsystems.DriveModuleIOTalonFX;
 import frc.robot.subsystems.driveConstants.BLDriveModuleConstants;
 import frc.robot.subsystems.driveConstants.BRDriveModuleConstants;
 import frc.robot.subsystems.driveConstants.DriveModuleConstants;
 import frc.robot.subsystems.driveConstants.FLDriveModuleConstants;
 import frc.robot.subsystems.driveConstants.FRDriveModuleConstants;
+
+import static edu.wpi.first.units.Units.Inches;
+
+import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.drivesims.COTS;
+import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
+import org.ironmaple.simulation.drivesims.configs.DriveTrainSimulationConfig;
+import org.littletonrobotics.junction.Logger;
+
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.Joystick;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -34,7 +51,7 @@ public class RobotContainer {
 
   private final GyroIO GyroIO;
 
-  private final Drive Drive;
+  private final Drive drive;
 
   private final Gyro Gyro;
 
@@ -43,6 +60,10 @@ public class RobotContainer {
   private final Joystick leftJoystick;
   private final Joystick rightJoystick;
 
+  // SIM
+  private SwerveDriveSimulation simulation = null;
+  private static DriveTrainSimulationConfig driveTrainSimulationConfig;
+
   // Replace with CommandPS4Controller or CommandJoystick if needed
   // private final CommandXboxController m_driverController =
   //     new CommandXboxController(OperatorConstants.kDriverControllerPort);
@@ -50,26 +71,57 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
 
-    FLDriveIO = new DriveModuleIOTalonFX(new FLDriveModuleConstants()) {};
-    FRDriveIO = new DriveModuleIOTalonFX(new FRDriveModuleConstants()) {};
-    BLDriveIO = new DriveModuleIOTalonFX(new BLDriveModuleConstants()) {};
-    BRDriveIO = new DriveModuleIOTalonFX(new BRDriveModuleConstants()) {};
+    if (RobotBase.isSimulation()) {
 
-    GyroIO = new GyroIO() {};
+      driveTrainSimulationConfig = DriveTrainSimulationConfig.Default()
+        .withGyro(COTS.ofPigeon2())
+        .withSwerveModule(COTS.ofMark4(
+          DCMotor.getKrakenX60(1),
+          DCMotor.getFalcon500(1),
+          COTS.WHEELS.COLSONS.cof,
+          3))
+        .withTrackLengthTrackWidth(Inches.of(24), Inches.of(24))
+        .withBumperSize(Inches.of(30), Inches.of(30));
 
-    Drive = new Drive(FLDriveIO, FRDriveIO, BLDriveIO, BRDriveIO);
+      
+      simulation = new SwerveDriveSimulation(driveTrainSimulationConfig, new Pose2d(6, 6, new Rotation2d()));
+      SimulatedArena.getInstance().addDriveTrainSimulation(simulation);
+
+      FRDriveIO = new DriveModuleIOSim(simulation.getModules()[0]);
+      FLDriveIO = new DriveModuleIOSim(simulation.getModules()[1]);
+      BRDriveIO = new DriveModuleIOSim(simulation.getModules()[2]);
+      BLDriveIO = new DriveModuleIOSim(simulation.getModules()[3]);
+      GyroIO = new GyroIOSim(simulation.getGyroSimulation());
+
+    } else {
+      FLDriveIO = new DriveModuleIOTalonFX(new FLDriveModuleConstants()) {};
+      FRDriveIO = new DriveModuleIOTalonFX(new FRDriveModuleConstants()) {};
+      BLDriveIO = new DriveModuleIOTalonFX(new BLDriveModuleConstants()) {};
+      BRDriveIO = new DriveModuleIOTalonFX(new BRDriveModuleConstants()) {};
+
+      GyroIO = new GyroIOPidgeon() {};
+    }
 
     Gyro = new Gyro(GyroIO);
+
+    drive = new Drive(FLDriveIO, FRDriveIO, BLDriveIO, BRDriveIO, Gyro);
 
     leftJoystick = new Joystick(Constants.JoystickConstants.leftJoystickID);
     rightJoystick = new Joystick(Constants.JoystickConstants.rightJoystickID);
 
-    swerveCommand = new SwerveCommand(Drive, leftJoystick, rightJoystick);
+    swerveCommand = new SwerveCommand(drive, leftJoystick, rightJoystick);
 
     // Configure the trigger bindings
     configureBindings();
 
-    Drive.setDefaultCommand(swerveCommand);
+    drive.setDefaultCommand(swerveCommand);
+  }
+
+  public void updateSimulation() {
+
+    SimulatedArena.getInstance().simulationPeriodic();
+    Logger.recordOutput("FieldSimulation/RobotPosition", simulation.getSimulatedDriveTrainPose());
+
   }
 
   /**

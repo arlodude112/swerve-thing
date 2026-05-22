@@ -10,6 +10,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import org.littletonrobotics.junction.AutoLog;
 
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.LinearVelocity;
 
@@ -19,6 +20,7 @@ public interface GyroIO {
     @AutoLog
     public static class GyroIOInputs {
         Angle gyroAngle = Degrees.of(0.0);
+       
     }
 
     /**
@@ -30,8 +32,8 @@ public interface GyroIO {
         return Degrees.of(0.0);
     }
 
-    public default LinearVelocity getGyroVelocity() {
-        return MetersPerSecond.of(0.0);
+    public default Rotation2d getRotation2d() {
+        return new Rotation2d();
     }
 
 }

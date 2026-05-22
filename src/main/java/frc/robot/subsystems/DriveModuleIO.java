@@ -8,6 +8,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
 
 import static edu.wpi.first.units.Units.Amps;
@@ -47,7 +48,7 @@ public interface DriveModuleIO {
     /**
     * sets the velocity of the drive motor
     */
-    public default void setDriveVelocity(AngularVelocity velocity) {}
+    public default void setDriveVelocity(LinearVelocity velocity) {}
 
     /**
     * sets the drive motors position

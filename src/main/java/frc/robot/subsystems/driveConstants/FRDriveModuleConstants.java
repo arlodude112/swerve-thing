@@ -9,14 +9,15 @@ public class FRDriveModuleConstants extends DriveModuleConstants {
         turnKi = 0;
 
         driveMotorID = 14;
-        driveKp = 0.1;
+        driveKp = 0.4;
         driveKd = 0;
         driveKi = 0;
         driveGearRatio = 6.12;
+        driveDiameter = 0.102;
 
         canCoderID = 15;
         canCoderAbsoluteSensorDiscontinuityPoint = 0.5;
-        canCoderMagnetOffset = 0.337890625;
+        canCoderMagnetOffset = 0.158203 - 0.5;
     }
 
 }

@@ -12,6 +12,7 @@ public class DriveModuleConstants {
     public double driveKd;
     public double driveKi;
     public double driveGearRatio;
+    public double driveDiameter;
 
     public int canCoderID;
     public double canCoderAbsoluteSensorDiscontinuityPoint;
@@ -29,6 +30,7 @@ public class DriveModuleConstants {
         driveKd = 0;
         driveKi = 0;
         driveGearRatio = 0;
+        driveDiameter = 0;
 
         canCoderID = 0;
         canCoderAbsoluteSensorDiscontinuityPoint = 0;

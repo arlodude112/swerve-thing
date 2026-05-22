@@ -10,6 +10,7 @@ import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
@@ -64,19 +65,9 @@ public class SwerveCommand extends Command {
   @Override
   public void execute() {
 
-    joystickLLinearVelocityX = MetersPerSecond.of(joystickL.getY() * 2);
-    joystickLLinearVelocityY = MetersPerSecond.of(joystickL.getX() * 2);
-    joystickRAngularVelocity = RotationsPerSecond.of(joystickR.getX() * 0.1);
-
-    // FLModule.setTurnPosition(joystickLDirection);
-    // FRModule.setTurnPosition(joystickLDirection);
-    // BLModule.setTurnPosition(joystickLDirection);
-    // BRModule.setTurnPosition(joystickLDirection);
-
-    // FLModule.setDriveVelocity(joystickRAngularVelocity);
-    // FRModule.setDriveVelocity(joystickRAngularVelocity);
-    // BLModule.setDriveVelocity(joystickRAngularVelocity);
-    // BRModule.setDriveVelocity(joystickRAngularVelocity);
+    joystickLLinearVelocityX = MetersPerSecond.of(MathUtil.applyDeadband(joystickL.getY(), 0.05) * -0.5);
+    joystickLLinearVelocityY = MetersPerSecond.of(MathUtil.applyDeadband(joystickL.getX(), 0.05) * -0.5);
+    joystickRAngularVelocity = RotationsPerSecond.of(MathUtil.applyDeadband(joystickR.getX(), 0.05) * 0.01);
 
     drive.doSwerveOrSomething(joystickLLinearVelocityX, joystickLLinearVelocityY, joystickRAngularVelocity);
   }

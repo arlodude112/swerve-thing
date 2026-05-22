@@ -6,6 +6,7 @@ package frc.robot.subsystems;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.subsystems.DriveModuleIO.DriveIOInputs;
 
@@ -23,7 +24,7 @@ public class DriveModule {
     /**
     * sets the velocity of the drive motor
     */
-    public void setDriveVelocity(AngularVelocity velocity) {
+    public void setDriveVelocity(LinearVelocity velocity) {
         driveIO.setDriveVelocity(velocity);
     }
 

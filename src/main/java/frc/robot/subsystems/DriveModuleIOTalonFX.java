@@ -7,6 +7,9 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.DegreesPerSecond;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.BaseStatusSignal;
@@ -20,6 +23,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.DifferentialSensorSourceValue;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -27,12 +31,13 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.subsystems.driveConstants.DriveModuleConstants;
 
 /** Add your docs here. */
 public class DriveModuleIOTalonFX implements DriveModuleIO {
-    
+
     TalonFX driveMotor;
     TalonFX turnMotor;
     CANcoder cancoder;
@@ -75,11 +80,12 @@ public class DriveModuleIOTalonFX implements DriveModuleIO {
         turnMotorConfig.ClosedLoopGeneral.ContinuousWrap = true;
         turnMotorConfig.Feedback.FeedbackRemoteSensorID = constants.canCoderID;
         turnMotorConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
+        turnMotorConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         turnMotorConfig.Feedback.RotorToSensorRatio = 21.4286;
 
         canCoderConfiguration.MagnetSensor.AbsoluteSensorDiscontinuityPoint = constants.canCoderAbsoluteSensorDiscontinuityPoint;
         canCoderConfiguration.MagnetSensor.MagnetOffset = constants.canCoderMagnetOffset;
-        canCoderConfiguration.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
+        canCoderConfiguration.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
         
         driveMotor.getConfigurator().apply(driveMotorConfig);
         turnMotor.getConfigurator().apply(turnMotorConfig);
@@ -123,14 +129,20 @@ public class DriveModuleIOTalonFX implements DriveModuleIO {
         inputs.turnAppliedVolts = turnAppliedVolts.getValue();
         inputs.turnCurrentAmps = turnCurrent.getValue();
 
+       
+
     }
+
+    private double driveCircumference;
 
     /**
     * sets the velocity of the drive motor
     */
     @Override
-    public void setDriveVelocity(AngularVelocity velocity) {
-        VelocityVoltage velocityVoltage = new VelocityVoltage(velocity.times(constants.driveGearRatio));
+    public void setDriveVelocity(LinearVelocity velocity) {
+        driveCircumference = constants.driveDiameter * Math.PI;
+        AngularVelocity rotationsPerSecond = RotationsPerSecond.of(((velocity.in(MetersPerSecond) / (driveCircumference)) * (constants.driveGearRatio)));
+        VelocityVoltage velocityVoltage = new VelocityVoltage(rotationsPerSecond);
         driveMotor.setControl(velocityVoltage);
     }
 
