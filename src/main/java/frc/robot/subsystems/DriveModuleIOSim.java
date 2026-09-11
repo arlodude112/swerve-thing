@@ -59,6 +59,7 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
@@ -140,6 +141,6 @@ public class DriveModuleIOSim implements DriveModuleIO {
 
   @Override
   public void setTurnPosition(Angle position) {
-   turnController.setSetpoint(position.in(Rotations));
+   turnController.setSetpoint(position.in(Radians));
   }
 }
